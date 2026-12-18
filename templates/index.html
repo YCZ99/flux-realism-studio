@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Flux Realism Studio：通过 Hugging Face Inference Providers 调用 Flux 真实感模型，交互式生成照片级图像。">
+  <title>Flux Realism Studio · 真实感图像生成</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="bg-glow bg-glow-a" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-b" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7Z"/>
+          <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9Z"/>
+        </svg>
+      </span>
+      <div class="brand-copy">
+        <strong>Flux Realism Studio</strong>
+        <small>Hugging Face Inference Providers · fal-ai · FLUX Realism LoRA</small>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="status-pill" id="api-status">检测中</span>
+      <span class="status-pill ghost">越长智 · 102402143</span>
+    </div>
+  </header>
+
+  <main class="studio">
+    <section class="panel prompt-panel">
+      <div class="panel-head">
+        <div>
+          <span class="eyebrow">PROMPT ENGINEERING</span>
+          <h1>写一段提示词，<br>让真实感发生。</h1>
+        </div>
+        <div class="model-chip">
+          <span class="model-dot"></span>
+          <span>Flux · text-to-image</span>
+        </div>
+      </div>
+      <p class="panel-sub">通过服务端调用 Hugging Face Inference Providers（fal-ai 路由），模型返回的图片会直接显示在右侧；Token 只保存在服务端环境变量中，不会写进页面或日志。</p>
+
+      <div class="field-label-row">
+        <label class="field-label" for="prompt">提示词</label>
+        <span class="counter" id="prompt-count">0 / 2000</span>
+      </div>
+      <textarea id="prompt" class="prompt-input" maxlength="2000" spellcheck="false"
+        placeholder="例如：a candid photograph of a Chinese university student reading by a library window, soft late-afternoon daylight, 35mm lens, realistic skin texture, no text, no watermark"></textarea>
+
+      <div class="version-grid" id="version-grid" role="group" aria-label="提示词版本"></div>
+
+      <div class="form-row">
+        <div>
+          <label class="field-label" for="model">模型</label>
+          <select id="model" class="model-select"></select>
+        </div>
+        <div class="prompt-tip">
+          <span class="tip-dot"></span>
+          建议：主体 + 环境 + 光线 + 镜头 + 真实感约束
+        </div>
+      </div>
+
+      <div class="prompt-actions">
+        <button type="button" id="generate-btn" class="btn btn-primary btn-generate">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7Z"/>
+            <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9Z"/>
+          </svg>
+          <span id="generate-label">生成图像</span>
+        </button>
+        <button type="button" id="copy-btn" class="btn btn-ghost">复制提示词</button>
+        <button type="button" id="clear-btn" class="btn btn-ghost">清空</button>
+      </div>
+
+      <div id="token-warning" class="warning-banner" hidden>
+        <strong>未检测到 HF_TOKEN</strong>
+        <span>请先在服务端设置环境变量 <code>HF_TOKEN</code>，然后重启 <code>python app.py</code>。</span>
+      </div>
+    </section>
+
+    <section class="panel result-panel">
+      <div class="panel-head">
+        <div>
+          <span class="eyebrow">OUTPUT</span>
+          <h2>生成结果</h2>
+        </div>
+        <div class="status-chip" id="result-status">等待生成</div>
+      </div>
+
+      <div class="result-frame" id="result-frame">
+        <div class="result-empty" id="empty-state">
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="3"/>
+              <circle cx="8.5" cy="9.5" r="1.6"/>
+              <path d="m21 15-5-5L5 20"/>
+            </svg>
+          </div>
+          <h3>还没有图像</h3>
+          <p>选择一个提示词版本，或自己写一段描述，然后点击“生成图像”。</p>
+        </div>
+
+        <div class="result-loading" id="loading-state" hidden>
+          <div class="spinner" aria-hidden="true"></div>
+          <h3>正在调用 Hugging Face...</h3>
+          <p>模型生成需要几秒到几十秒，请稍候。当前请求的尝试记录会实时显示在下方。</p>
+        </div>
+
+        <img id="result-image" alt="Flux 生成结果" hidden>
+
+        <div class="result-error" id="error-state" hidden>
+          <div class="error-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 4 3 20h18Z"/>
+              <path d="M12 9v5M12 17h.01"/>
+            </svg>
+          </div>
+          <h3>生成失败</h3>
+          <p id="error-message"></p>
+          <pre id="error-attempts"></pre>
+        </div>
+      </div>
+
+      <div class="result-meta" id="result-meta" hidden></div>
+
+      <div class="result-actions" id="result-actions" hidden>
+        <a id="download-btn" class="btn btn-ghost" download="flux-realism.png">下载图片</a>
+        <button type="button" id="view-log-btn" class="btn btn-ghost">查看本次调用记录</button>
+      </div>
+
+      <div class="gallery-wrap">
+        <div class="gallery-head">
+          <h3>本次会话</h3>
+          <span id="gallery-count" class="muted">0 张</span>
+        </div>
+        <div class="gallery" id="gallery"></div>
+        <p class="gallery-hint">每次成功生成的图像都会保存在本地 <code>outputs/</code> 目录，并在这里留一张缩略图。</p>
+      </div>
+    </section>
+
+    <section class="panel log-panel">
+      <div class="panel-head">
+        <div>
+          <span class="eyebrow">API TRACE</span>
+          <h2>调用记录</h2>
+        </div>
+        <div class="status-chip" id="log-status">等待调用</div>
+      </div>
+      <div class="log-layout">
+        <pre id="log" class="log-box">还没有调用记录。点击“生成图像”后，这里会显示真实的 HTTP 状态、模型、端点、耗时和尝试记录。</pre>
+        <aside class="history">
+          <h3>历史成功调用</h3>
+          <div id="history-list" class="history-list"><p class="muted">暂无</p></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="panel notes-panel">
+      <div class="panel-head">
+        <div>
+          <span class="eyebrow">PROMPT DESIGN</span>
+          <h2>提示词设计思路</h2>
+        </div>
+        <span class="muted">从“能生成”到“像真的”</span>
+      </div>
+      <div class="notes-grid">
+        <article class="note-card">
+          <span class="note-tag">V1</span>
+          <h3>先写清楚主体</h3>
+          <p>只写“学生读书”时，模型能生成图片，但人物、场景和光线都由它自由决定，结果容易泛化、缺少生活感。</p>
+        </article>
+        <article class="note-card">
+          <span class="note-tag">V2</span>
+          <h3>补上场景与光线</h3>
+          <p>加入“campus library / by a window / late-afternoon daylight / wooden table / blurred bookshelves”，让画面有明确的空间、时间和光源。</p>
+        </article>
+        <article class="note-card">
+          <span class="note-tag">V3</span>
+          <h3>把“真实”落到镜头语言</h3>
+          <p>继续加入“candid photograph / 35mm lens / f/2.0 / shallow depth of field / natural skin texture / no text, no watermark, no logo”，让真实感变成可执行的摄影描述。</p>
+        </article>
+        <article class="note-card highlight">
+          <h3>为什么这样改</h3>
+          <ul>
+            <li>主体、环境、光线、镜头、约束五类要素越具体，模型越不容易“自由发挥”。</li>
+            <li>“candid photograph”比“realistic”更能把画面拉向日常抓拍，而不是棚拍或插画。</li>
+            <li>“no text, no watermark, no logo”用来规避生成图片里出现乱码文字和水印。</li>
+            <li>版本会实际提交给模型生成，并保留每次的提示词、模型、HTTP 状态、耗时和尝试记录；右侧“调用记录”就是真实响应。</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Flux Realism Studio · 2026 秋软件工程第一次个人作业（补做）</span>
+    <span>图片由 Hugging Face Inference API 返回 · Token 仅保存在服务端环境变量中</span>
+  </footer>
+
+  <script>
+    window.__APP_CONFIG__ = {{ config|tojson }};
+  </script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
