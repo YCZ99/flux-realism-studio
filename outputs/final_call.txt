@@ -1,0 +1,80 @@
+状态: HTTP 200 · 图片已返回
+请求 ID: req_ff77605be436
+时间: 2026/12/20 13:36:23
+模型（请求）: XLabs-AI/flux-RealismLora
+模型（实际）: XLabs-AI/flux-RealismLora（Inference Providers 402 → 同一 XLabs LoRA 的 HF Space（DamarJati/FLUX.1-RealismLora））
+提供方: HF Space · DamarJati/FLUX.1-RealismLora
+端点: https://damarjati-flux-1-realismlora.hf.space/gradio_api/queue/join
+耗时: 28.77 s
+图片大小: 793.3 KB
+
+尝试记录:
+  1. XLabs-AI/flux-RealismLora
+     https://router.huggingface.co/fal-ai/fal-ai/flux-lora
+     HTTP 402 · 0.99 s
+     provider: fal-ai
+     {"error":"Purchase pre-paid credits to continue using Inference Providers. Alternatively, subscribe to PRO to get monthly included credits."}
+  2. XLabs-AI/flux-RealismLora
+     https://damarjati-flux-1-realismlora.hf.space/gradio_api/queue/join
+     HTTP 200 · 27.79 s · 812372 bytes
+     provider: hf-space
+
+原始记录（已移除图片 base64）:
+{
+  "attempts": [
+    {
+      "bytes": 0,
+      "elapsedMs": 988,
+      "endpoint": "https://router.huggingface.co/fal-ai/fal-ai/flux-lora",
+      "error": "{\"error\":\"Purchase pre-paid credits to continue using Inference Providers. Alternatively, subscribe to PRO to get monthly included credits.\"}",
+      "model": "XLabs-AI/flux-RealismLora",
+      "provider": "fal-ai",
+      "status": 402
+    },
+    {
+      "bytes": 812372,
+      "elapsedMs": 27786,
+      "endpoint": "https://damarjati-flux-1-realismlora.hf.space/gradio_api/queue/join",
+      "error": "",
+      "model": "XLabs-AI/flux-RealismLora",
+      "provider": "hf-space",
+      "status": 200
+    }
+  ],
+  "baseModel": "black-forest-labs/FLUX.1-dev",
+  "cfgScale": 3.2,
+  "elapsedMs": 28774,
+  "endpoint": "https://damarjati-flux-1-realismlora.hf.space/gradio_api/queue/join",
+  "fallback": true,
+  "fallbackNote": "Inference Providers 402 → 同一 XLabs LoRA 的 HF Space（DamarJati/FLUX.1-RealismLora）",
+  "height": 1024,
+  "imageBytes": 812372,
+  "imageUrl": "/outputs/flux_20261220_133623_605be436.png",
+  "loraRepo": "XLabs-AI/flux-RealismLora",
+  "loraScale": 1,
+  "modelRequested": "XLabs-AI/flux-RealismLora",
+  "modelUsed": "XLabs-AI/flux-RealismLora",
+  "ok": true,
+  "prompt": "a candid photograph of a Chinese university student sitting by a window in a campus library, reading a paperback book, soft late-afternoon daylight coming through the window, slight dust in the air, natural skin texture, simple beige sweater, wooden table, blurred bookshelves in the background, 35mm lens, f/2.0, shallow depth of field, realistic colors, documentary photography style, no text, no watermark, no logo",
+  "provider": "HF Space · DamarJati/FLUX.1-RealismLora",
+  "proxyUsed": true,
+  "requestId": "req_ff77605be436",
+  "seed": 42,
+  "space": {
+    "baseModel": "black-forest-labs/FLUX.1-dev",
+    "cfgScale": 3.2,
+    "eventId": "bb3e5fcf24ad47648d7be365e0d11cf6",
+    "height": 1024,
+    "id": "DamarJati/FLUX.1-RealismLora",
+    "loraRepo": "XLabs-AI/flux-RealismLora",
+    "loraScale": 1,
+    "seed": 42,
+    "sessionHash": "94316092-99ff-4329-ba39-f9cec7ac3f08",
+    "steps": 32,
+    "width": 1024
+  },
+  "status": 200,
+  "steps": 32,
+  "timestamp": "2026-12-20T13:36:23+08:00",
+  "width": 1024
+}

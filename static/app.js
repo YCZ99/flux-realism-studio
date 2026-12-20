@@ -31,7 +31,7 @@
   ];
 
   var MODEL_LABELS = {
-    "XLabs-AI/flux-RealismLora": "XLabs-AI/flux-RealismLora · 作业指定真实感 LoRA · fal-ai",
+    "XLabs-AI/flux-RealismLora": "XLabs-AI/flux-RealismLora · 作业指定真实感 LoRA · fal-ai / HF Space 回退",
     "black-forest-labs/FLUX.1-dev": "black-forest-labs/FLUX.1-dev · 备用 Flux 模型 · fal-ai",
   };
 
@@ -181,8 +181,12 @@
     var chips = [];
     chips.push('<span class="meta-chip' + (record.fallback ? " warn" : "") + '"><strong>模型</strong> ' +
       esc(record.modelUsed || record.modelRequested || "") + "</span>");
+    if (record.provider) {
+      chips.push('<span class="meta-chip"><strong>提供方</strong> ' + esc(record.provider) + "</span>");
+    }
     if (record.fallback) {
-      chips.push('<span class="meta-chip warn"><strong>备用</strong> 作业指定模型未返回图片，已使用备用 FLUX.1-dev</span>');
+      chips.push('<span class="meta-chip warn"><strong>回退</strong> ' +
+        esc(record.fallbackNote || "备用路径") + "</span>");
     }
     chips.push('<span class="meta-chip good"><strong>HTTP</strong> ' + esc(record.status || "") + "</span>");
     chips.push('<span class="meta-chip"><strong>耗时</strong> ' + (Number(record.elapsedMs || 0) / 1000).toFixed(2) + " s</span>");
@@ -251,7 +255,8 @@
       lines.push("请求 ID: " + (record.requestId || "—"));
       lines.push("时间: " + formatTime(record.timestamp));
       lines.push("模型（请求）: " + (record.modelRequested || "—"));
-      lines.push("模型（实际）: " + (record.modelUsed || "—") + (record.fallback ? "（备用模型）" : ""));
+      lines.push("模型（实际）: " + (record.modelUsed || "—") + (record.fallback ? "（" + (record.fallbackNote || "备用路径") + "）" : ""));
+      if (record.provider) lines.push("提供方: " + record.provider);
       lines.push("端点: " + (record.endpoint || "—"));
       lines.push("耗时: " + (Number(record.elapsedMs || 0) / 1000).toFixed(2) + " s");
       lines.push("图片大小: " + formatBytes(record.imageBytes));
@@ -271,6 +276,7 @@
         lines.push("     HTTP " + (attempt.status == null ? "—" : attempt.status) +
           " · " + (Number(attempt.elapsedMs || 0) / 1000).toFixed(2) + " s" +
           (attempt.bytes ? " · " + attempt.bytes + " bytes" : ""));
+        if (attempt.provider) lines.push("     provider: " + attempt.provider);
         if (attempt.error) lines.push("     " + attempt.error);
       });
     }

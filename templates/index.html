@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Flux Realism Studio：通过 Hugging Face Inference Providers 调用 Flux 真实感模型，交互式生成照片级图像。">
+  <meta name="description" content="Flux Realism Studio：通过 Hugging Face Inference Providers 调用 Flux 真实感模型，402 时自动回退到同一 XLabs LoRA 的 Hugging Face Space。">
   <title>Flux Realism Studio · 真实感图像生成</title>
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/style.css">
@@ -22,7 +22,7 @@
       </span>
       <div class="brand-copy">
         <strong>Flux Realism Studio</strong>
-        <small>Hugging Face Inference Providers · fal-ai · FLUX Realism LoRA</small>
+        <small>Hugging Face · fal-ai / HF Space 回退 · XLabs Realism LoRA</small>
       </div>
     </div>
     <div class="topbar-right">
@@ -43,7 +43,7 @@
           <span>Flux · text-to-image</span>
         </div>
       </div>
-      <p class="panel-sub">通过服务端调用 Hugging Face Inference Providers（fal-ai 路由），模型返回的图片会直接显示在右侧；Token 只保存在服务端环境变量中，不会写进页面或日志。</p>
+      <p class="panel-sub">通过服务端调用 Hugging Face Inference Providers（fal-ai 路由）；如果账号没有 credits（HTTP 402），会自动回退到 Hugging Face 上公开的 DamarJati/FLUX.1-RealismLora Space（同一 XLabs LoRA，ZeroGPU 免费额度）。页面会显示实际提供方和完整的 402 尝试记录；Token 只保存在服务端环境变量中。</p>
 
       <div class="field-label-row">
         <label class="field-label" for="prompt">提示词</label>
@@ -199,7 +199,7 @@
 
   <footer class="footer">
     <span>Flux Realism Studio · 2026 秋软件工程第一次个人作业（补做）</span>
-    <span>图片由 Hugging Face Inference API 返回 · Token 仅保存在服务端环境变量中</span>
+    <span>图片由 Hugging Face 返回（Inference Providers 或同一 LoRA 的 HF Space 回退）· Token 仅保存在服务端环境变量中</span>
   </footer>
 
   <script>

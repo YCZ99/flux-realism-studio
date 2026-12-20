@@ -8,6 +8,9 @@
 说明：2026-12 时，作业示例模型 XLabs-AI/flux-RealismLora 在 hf-inference
 已不再支持，但在 Hugging Face Inference Providers 的 fal-ai 路由仍然可用；
 因此后端通过 fal-ai 路由调用该模型（需要 Inference Providers credits 或 PRO）。
+如果账号没有 credits（HTTP 402），后端会回退到 Hugging Face 上公开的
+DamarJati/FLUX.1-RealismLora Space——它同样加载 XLabs-AI/flux-RealismLora，
+运行在 HF ZeroGPU 免费额度上；结果会明确标注 provider=HF Space。
 
 可选环境变量：
     HF_MODEL         指定模型，默认 XLabs-AI/flux-RealismLora
@@ -31,6 +34,7 @@ from hf_client import (
     HFError,
     call_hf,
 )
+from hf_space_client import call_hf_space
 
 BASE_DIR = Path(__file__).resolve().parent
 OUTPUT_DIR = BASE_DIR / "outputs"
@@ -103,6 +107,20 @@ def generate():
         result = call_hf(prompt, model=model, output_dir=str(OUTPUT_DIR))
         return jsonify(result)
     except HFError as error:
+        # HF Inference Providers 没有 credits 时，使用 Hugging Face 上公开的
+        # DamarJati/FLUX.1-RealismLora Space（同一 XLabs LoRA）作为免费回退。
+        if error.code == "insufficient_credits" and model == DEFAULT_MODEL:
+            try:
+                result = call_hf_space(
+                    prompt,
+                    output_dir=str(OUTPUT_DIR),
+                    request_id=error.request_id,
+                    requested_model=model,
+                    previous_error=error,
+                )
+                return jsonify(result)
+            except HFError as fallback_error:
+                return jsonify(fallback_error.to_dict()), 502
         payload = error.to_dict()
         status = 400 if error.code in ("missing_token", "invalid_token", "empty_prompt", "prompt_too_long") else 502
         return jsonify(payload), status
